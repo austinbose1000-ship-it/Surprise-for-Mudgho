@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mudgho — Funny Wish</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&amp;display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f1020; --bg2:#1a1b3a; --accent:#ff70a6; --mint:#9efac5; --yellow:#ffe66d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:white;overflow:hidden;}
+    .wrap{position:relative;min-height:100%;display:grid;place-items:center;padding:20px}
+    .card{position:relative;width:min(900px,94vw);border-radius:28px;padding:28px;background: rgba(255,255,255,0.06);backdrop-filter: blur(10px);box-shadow:0 10px 40px rgba(0,0,0,0.45)}
+    .title{font-size:clamp(28px,5vw,56px);font-weight:800;background:linear-gradient(90deg,#fff 0%,var(--mint)40%,var(--yellow)70%,#fff 100%);-webkit-background-clip:text;color:transparent;text-align:center;}
+    .msg{font-size:clamp(14px,2.2vw,18px);text-align:center;line-height:1.5;margin-top:12px;}
+    .gifbox{display:grid;place-items:center;margin-top:18px;min-height:250px}
+    .gifbox img{max-width:100%;border-radius:20px;}
+    .heart{position:absolute;font-size:14px;opacity:.9;animation: floatUp 7s linear infinite;}
+    @keyframes floatUp{
+      from{transform:translateY(0) translateX(0);opacity:1}
+      to{transform:translateY(-120vh) translateX(40px);opacity:0}
+    }
+    #confetti{position:absolute;inset:0;pointer-events:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <canvas id="confetti"></canvas>
+    <div class="card">
+      <h1 class="title">Hey Mudgho! 🎉</h1>
+      <p class="msg">Ei chhoto surprise page ta tomar jonno! Hese khelo, bhalobasha pao, ar shopno gulo puro hok! 💖</p>
+      <div class="gifbox">
+        <img id="gifImg" src="https://media4.giphy.com/media/v1.Y2lkPTZjMDliOTUycW50dmF2d3hscGV4NWwwamxzeTRjczBqbjRvdHdjMzhqMjFibm1jcSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/hACb2CJWBSNXEQJZpe/giphy.gif" alt="Funny GIF">
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio -->
+  <audio id="bgm" autoplay loop>
+    <source src="happy-birthday.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const wrap = document.querySelector('.wrap');
+    function spawnHeart(){
+      const h = document.createElement('div');
+      h.className='heart';
+      h.textContent=['❤','💜','💖','💙','💚'][Math.floor(Math.random()*5)];
+      h.style.left=Math.random()*100+'vw';
+      h.style.bottom='-20px';
+      h.style.animationDuration=(5+Math.random()*4)+'s';
+      h.style.fontSize=(12+Math.random()*16)+'px';
+      wrap.appendChild(h);
+      setTimeout(()=>h.remove(),9000);
+    }
+    setInterval(spawnHeart,900);
+
+    // Confetti
+    const cvs=document.getElementById('confetti');
+    const ctx=cvs.getContext('2d');
+    function size(){cvs.width=innerWidth;cvs.height=innerHeight}
+    addEventListener('resize',size,{passive:true}); size();
+    const pieces=[];
+    function sprinkleConfetti(n=120){
+      for(let i=0;i<n;i++){
+        pieces.push({
+          x:Math.random()*cvs.width,
+          y:-10-Math.random()*60,
+          r:6+Math.random()*8,
+          vx:-1+Math.random()*2,
+          vy:2+Math.random()*3,
+          rot:Math.random()*Math.PI,
+          vr:-0.1+Math.random()*0.2,
+          s:Math.random()<0.5?1:-1
+        });
+      }
+    }
+    sprinkleConfetti(80);
+    function tick(){
+      ctx.clearRect(0,0,cvs.width,cvs.height);
+      pieces.forEach(p=>{
+        p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+        if(p.y>cvs.height+20){p.y=-20;p.x=Math.random()*cvs.width}
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+        ctx.fillStyle=['#ff70a6','#ffd670','#e9ff70','#9efac5','#a78bfa'][Math.floor(Math.random()*5)];
+        ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*p.s);
+        ctx.restore();
+      });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+
+</body></html>
